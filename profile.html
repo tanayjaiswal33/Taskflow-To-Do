@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile &amp; Settings — TaskFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("taskflow_theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="auth-loading" class="auth-loading-overlay">
+    <div class="spinner"></div>
+    <p class="text-secondary">Loading profile...</p>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+
+      <main class="page-content">
+        <div class="profile-grid">
+          <!-- Left Column: Account Profile Card -->
+          <section class="glass-card card-padding" style="text-align: center;">
+            <div id="profile-avatar-wrap" style="display: flex; justify-content: center; margin-bottom: 14px;"></div>
+            <h2 id="profile-name" style="font-size: 1.25rem; font-weight: 800; margin-bottom: 4px;">User Name</h2>
+            <p id="profile-email" class="text-secondary" style="font-size: 0.9rem; margin-bottom: 12px;">user@gmail.com</p>
+            <span class="pill-badge status-completed" style="margin-bottom: 18px;">Signed in with Google</span>
+
+            <div style="text-align: left; border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 6px; display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem;">
+              <div class="flex-between">
+                <span class="text-muted">Personal Tasks</span>
+                <strong id="profile-personal-count">0</strong>
+              </div>
+              <div class="flex-between">
+                <span class="text-muted">Completed Tasks</span>
+                <strong id="profile-completed-count">0</strong>
+              </div>
+              <div class="flex-between">
+                <span class="text-muted">Shared Lists</span>
+                <strong id="profile-shared-count">0</strong>
+              </div>
+              <div class="flex-between">
+                <span class="text-muted">Pending Alerts</span>
+                <strong id="profile-alerts-count">0</strong>
+              </div>
+            </div>
+
+            <button id="profile-signout-btn" type="button" class="btn btn-danger" style="width: 100%; margin-top: 20px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Sign Out</span>
+            </button>
+          </section>
+
+          <!-- Right Column: Theme & Notification Settings -->
+          <section style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="glass-card card-padding">
+              <h3 class="section-title" style="margin-bottom: 6px;">Appearance &amp; Theme</h3>
+              <p class="text-secondary" style="font-size: 0.88rem;">
+                Choose between the signature Light Blue &amp; White workspace or Navy Dark Mode. Your preference is saved in your browser.
+              </p>
+
+              <div class="theme-choice-grid">
+                <button type="button" id="choose-light-theme" class="theme-choice-card">
+                  <div class="theme-preview-swatch swatch-light"></div>
+                  <strong>Light Mode</strong>
+                  <div class="text-muted" style="font-size: 0.8rem;">Electric Blue &amp; White Glass</div>
+                </button>
+
+                <button type="button" id="choose-dark-theme" class="theme-choice-card">
+                  <div class="theme-preview-swatch swatch-dark"></div>
+                  <strong>Dark Mode</strong>
+                  <div class="text-muted" style="font-size: 0.8rem;">Navy Blue &amp; Slate Glass</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="glass-card card-padding">
+              <h3 class="section-title" style="margin-bottom: 6px;">Deadline &amp; Browser Notifications</h3>
+              <p id="profile-notif-status" class="text-secondary" style="font-size: 0.88rem; margin-bottom: 16px;">
+                Checking browser permission...
+              </p>
+
+              <div class="flex-between" style="padding: 12px 14px; border-radius: 14px; background: var(--bg-input); border: 1px solid var(--border-color); margin-bottom: 14px;">
+                <div>
+                  <strong style="font-size: 0.92rem;">Enable Due-Date Browser Popups</strong>
+                  <div class="text-muted" style="font-size: 0.8rem;">Notify once daily for overdue tasks and tasks due today</div>
+                </div>
+                <input id="browser-alerts-checkbox" type="checkbox" style="width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer;">
+              </div>
+
+              <div class="flex-center" style="flex-wrap: wrap;">
+                <button id="profile-grant-notif-btn" type="button" class="btn btn-primary btn-sm">Allow Browser Notifications</button>
+                <a href="notifications.html" class="btn btn-secondary btn-sm">Open Notifications Page</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/profile.js"></script>
+</body>
+</html>

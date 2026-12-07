@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — TaskFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("taskflow_theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="auth-loading" class="auth-loading-overlay">
+    <div class="spinner"></div>
+    <p class="text-secondary">Loading your workspace...</p>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+
+      <main class="page-content">
+        <!-- Welcome Banner -->
+        <section class="welcome-banner">
+          <div>
+            <h2 id="welcome-heading">Welcome back!</h2>
+            <p id="welcome-subtext">Here is an overview of your personal and shared tasks.</p>
+          </div>
+          <div class="flex-center" style="flex-wrap: wrap;">
+            <button id="banner-export-csv-btn" type="button" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export CSV</span>
+            </button>
+            <button id="banner-add-task-btn" type="button" class="btn btn-white">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Quick Add Task</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Overview Stat Cards -->
+        <section class="stats-grid" aria-label="Task Overview">
+          <div class="glass-card stat-card">
+            <div class="stat-top">
+              <div class="pastel-icon pastel-blue" style="margin-bottom:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+              <span class="pill-badge status-pending" id="stat-sources-pill">Personal + Shared</span>
+            </div>
+            <div>
+              <div class="stat-label">Total Tasks</div>
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-meta" id="stat-total-meta">Loading tasks...</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-top">
+              <div class="pastel-icon pastel-purple" style="margin-bottom:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <span class="pill-badge priority-medium">Active</span>
+            </div>
+            <div>
+              <div class="stat-label">Pending Tasks</div>
+              <div class="stat-value" id="stat-pending">0</div>
+              <div class="stat-meta">Tasks waiting to be completed</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-top">
+              <div class="pastel-icon pastel-green" style="margin-bottom:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <span class="pill-badge status-completed" id="stat-rate-pill">0% Done</span>
+            </div>
+            <div>
+              <div class="stat-label">Completed Tasks</div>
+              <div class="stat-value" id="stat-completed">0</div>
+              <div class="stat-meta">Finished and archived</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-top">
+              <div class="pastel-icon pastel-peach" style="margin-bottom:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <span class="pill-badge status-today" id="stat-overdue-pill">0 Overdue</span>
+            </div>
+            <div>
+              <div class="stat-label">Upcoming Deadlines</div>
+              <div class="stat-value" id="stat-deadlines">0</div>
+              <div class="stat-meta">Due soon or overdue</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Progress Breakdown Card -->
+        <section class="glass-card card-padding progress-card">
+          <div class="section-header" style="margin-bottom: 6px;">
+            <h3 class="section-title">Workspace Completion Breakdown</h3>
+            <span class="text-muted" style="font-size: 0.85rem;" id="breakdown-summary-text">0 of 0 completed</span>
+          </div>
+          <div class="segmented-bar" id="dashboard-segmented-bar" aria-label="Task breakdown bar">
+            <div class="seg-green" id="bar-completed" style="width: 0%;"></div>
+            <div class="seg-blue" id="bar-pending" style="width: 0%;"></div>
+            <div class="seg-red" id="bar-overdue" style="width: 0%;"></div>
+          </div>
+          <div class="progress-legend" id="dashboard-legend">
+            <span><span class="legend-dot" style="background:#22C55E;"></span><span id="legend-completed">0% Completed</span></span>
+            <span><span class="legend-dot" style="background:#2583F5;"></span><span id="legend-pending">0% On-Track Pending</span></span>
+            <span><span class="legend-dot" style="background:#EF4444;"></span><span id="legend-overdue">0% Overdue</span></span>
+          </div>
+        </section>
+
+        <!-- Upcoming Deadlines & Recent Tasks -->
+        <section class="dashboard-grid">
+          <div class="glass-card card-padding">
+            <div class="section-header">
+              <h3 class="section-title">Upcoming Deadlines</h3>
+              <a href="notifications.html" class="btn btn-ghost btn-sm">View Alerts &rarr;</a>
+            </div>
+            <div id="upcoming-deadlines-list" class="task-list">
+              <div class="empty-state">
+                <div class="spinner" style="margin: 0 auto;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card card-padding">
+            <div class="section-header">
+              <h3 class="section-title">Recent Tasks</h3>
+              <a href="tasks.html" class="btn btn-ghost btn-sm">All My Tasks &rarr;</a>
+            </div>
+            <div id="recent-tasks-list" class="task-list">
+              <div class="empty-state">
+                <div class="spinner" style="margin: 0 auto;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/dashboard.js"></script>
+</body>
+</html>

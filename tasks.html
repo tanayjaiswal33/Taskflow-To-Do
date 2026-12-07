@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Tasks — TaskFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("taskflow_theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="auth-loading" class="auth-loading-overlay">
+    <div class="spinner"></div>
+    <p class="text-secondary">Loading your personal tasks...</p>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+
+      <main class="page-content">
+        <!-- Summary Counts Strip -->
+        <section class="stats-grid stats-grid-3">
+          <div class="glass-card stat-card">
+            <div class="flex-between">
+              <div>
+                <div class="stat-label">Total Personal Tasks</div>
+                <div class="stat-value" id="my-total-count">0</div>
+              </div>
+              <div class="pastel-icon pastel-blue" style="margin-bottom:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="flex-between">
+              <div>
+                <div class="stat-label">Pending Tasks</div>
+                <div class="stat-value" id="my-pending-count">0</div>
+              </div>
+              <div class="pastel-icon pastel-purple" style="margin-bottom:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="flex-between">
+              <div>
+                <div class="stat-label">Completed Tasks</div>
+                <div class="stat-value" id="my-completed-count">0</div>
+              </div>
+              <div class="pastel-icon pastel-green" style="margin-bottom:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Search, Filter & Add Toolbar -->
+        <section class="glass-card toolbar-card">
+          <div class="toolbar-filters">
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="tasks-search-input" type="search" class="form-control" placeholder="Search tasks by title or notes...">
+            </div>
+
+            <select id="tasks-priority-filter" class="form-control" aria-label="Filter by priority">
+              <option value="all">All Priorities</option>
+              <option value="High">High Priority</option>
+              <option value="Medium">Medium Priority</option>
+              <option value="Low">Low Priority</option>
+            </select>
+
+            <select id="tasks-category-filter" class="form-control" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+              <option value="Personal">Personal</option>
+              <option value="Study">Study</option>
+              <option value="Work">Work</option>
+              <option value="Project">Project</option>
+              <option value="Health">Health</option>
+            </select>
+
+            <select id="tasks-status-filter" class="form-control" aria-label="Filter by status">
+              <option value="all">Pending &amp; Completed</option>
+              <option value="pending">Pending Only</option>
+              <option value="completed">Completed Only</option>
+            </select>
+
+            <select id="tasks-sort-select" class="form-control" aria-label="Sort tasks">
+              <option value="newest">Newest First</option>
+              <option value="dueDate">Due Date (Soonest)</option>
+              <option value="priority">Priority (High to Low)</option>
+            </select>
+          </div>
+
+          <div class="flex-center" style="flex-wrap: wrap;">
+            <button id="export-tasks-btn" type="button" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export CSV</span>
+            </button>
+            <button id="add-personal-task-btn" type="button" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Add Task</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Separate Pending & Completed Task Lists -->
+        <section id="tasks-split-container" class="tasks-split-grid">
+          <div id="pending-section" class="glass-card card-padding">
+            <div class="section-header">
+              <h2 class="section-title">
+                <span>Pending Tasks</span>
+                <span class="pill-badge status-pending" id="pending-section-badge">0</span>
+              </h2>
+            </div>
+            <div id="pending-tasks-list" class="task-list">
+              <div class="empty-state">
+                <div class="spinner" style="margin: 0 auto;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="completed-section" class="glass-card card-padding">
+            <div class="section-header">
+              <h2 class="section-title">
+                <span>Completed Tasks</span>
+                <span class="pill-badge status-completed" id="completed-section-badge">0</span>
+              </h2>
+              <button id="clear-completed-btn" type="button" class="btn btn-ghost btn-sm hidden">Clear Completed</button>
+            </div>
+            <div id="completed-tasks-list" class="task-list">
+              <div class="empty-state">
+                <div class="spinner" style="margin: 0 auto;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/tasks.js"></script>
+</body>
+</html>
